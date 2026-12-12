@@ -33,7 +33,7 @@ class JwtServicioTests {
     @Test void elAlgoritmoDelHeaderEsSiempreHS256SinImportarElLargoDelSecreto() {
         // Con un secreto de 48+ bytes JJWT inferiría HS384 si no se fija el algoritmo.
         JwtServicio corto = new JwtServicio(SECRETO, 3_600_000);
-        JwtServicio largo = new JwtServicio("gamers-eventos-dev-secret-no-usar-en-produccion", 3_600_000);
+        JwtServicio largo = new JwtServicio("x".repeat(48), 3_600_000);
         for (JwtServicio servicio : List.of(corto, largo)) {
             String token = servicio.generar(auth("player", "ROLE_GAMER"));
             String header = new String(java.util.Base64.getUrlDecoder().decode(token.split("\\.")[0]),
