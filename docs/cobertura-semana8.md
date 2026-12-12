@@ -22,7 +22,8 @@ que la versión de la Semana 7 no tenía (usaba JDBC y login por sesión). Antes
 | Seguridad web | Formulario + sesión + CSRF (se mantiene) | Sin cambios funcionales; la cadena API es separada, sin sesión (stateless) y sin CSRF |
 | Usuarios | 3 demo en memoria, BCrypt | Sin cambios (mismos 3 usuarios, para no romper semanas previas) |
 
-El secreto JWT se inyecta por configuración (`JWT_SECRET`, mínimo 32 caracteres, validado al arrancar);
+El secreto JWT se inyecta por configuración (`JWT_SECRET`, mínimo 32 caracteres, validado al arrancar) y el algoritmo de firma está fijado explícitamente a HS256 en el código (JJWT)
+> elegiría HS384 con secretos de 48+ bytes si no se fijara; hay un test del header `alg` que lo verifica para secretos cortos y largos.
 el valor por defecto del repositorio es **solo para desarrollo local**.
 
 ## 2. Herramienta de medición
@@ -73,12 +74,12 @@ por cada clase principal**, con pruebas unitarias (Mockito), de repositorio cont
 | `EventoController` | `EventoControllerTests` | 4 | Modelo y vista de la home, detalle existente, 404 en detalle inexistente, vista login |
 | `EventoApiController` | `EventoApiControllerTests` | 3 | Delegación de filtros, detalle existente, 404 |
 | `AuthController` | `AuthControllerTests` | 3 | Login válido emite token parseable con roles, rol sin prefijo `ROLE_`, credenciales malas → 401 |
-| `JwtServicio` | `JwtServicioTests` | 7 | Emisión HS256 (subject, roles, expiración), firma manipulada, otro secreto, token expirado, token mal formado/vacío, secreto corto rechazado |
+| `JwtServicio` | `JwtServicioTests` | 8 | Emisión HS256 (subject, roles, expiración), firma manipulada, otro secreto, token expirado, token mal formado/vacío, secreto corto rechazado |
 | `JwtFiltroAutenticacion` | `JwtFiltroAutenticacionTests` | 5 | Token válido autentica (usuario y roles), sin header, header no-Bearer, token inválido y token de usuario inexistente no autentican |
 | `SeguridadConfig` | `SeguridadConfigTests` | 5 | BCrypt verifica/rechaza claves, los 3 usuarios con roles y claves codificadas, `AuthenticationManager`, filtro JWT deshabilitado como filtro global, entry-point API responde 401 JSON |
 | Web completa (frontend) | `EventoWebTests` | 13 | Home pública, cada filtro de búsqueda (combinados incluidos), agenda vacía sin error, detalle protegido, login de los 3 usuarios y rechazo de clave mala, CSP, cookie `SameSite=Lax` en servidor real, escape de XSS en atributos, CSRF obligatorio, rutas no publicadas protegidas por defecto, etiquetas honestas de contenido de muestra |
 | API JWT extremo a extremo | `ApiJwtTests` | 9 | Login → JWT con 3 segmentos, login de los 3 usuarios, clave mala → 401 sin token, credenciales ausentes → 400, API pública sin token, API privada sin token → 401, con token → 200, token falso → 401, slug inexistente con token → 404 |
-| **Total** | | **61** | |
+| **Total** | | **62** | |
 
 Definición de "capa frontend" para esta medición: JaCoCo instrumenta bytecode Java; las plantillas
 Thymeleaf y el CSS no son bytecode. La cobertura del frontend se midió, por tanto, sobre la capa web Java
@@ -88,7 +89,7 @@ backend corresponde a catálogo, repositorio, seguridad y JWT.
 
 ## 5. Cobertura final (punto 6)
 
-Ejecutando nuevamente `mvn.cmd test` (61 tests, todos en verde; detalle en §6):
+Ejecutando nuevamente `mvn.cmd test` (62 tests, todos en verde; detalle en §6):
 
 | Clase | Líneas cubiertas | % líneas | % instrucciones | % ramas |
 |---|---|---|---|---|
@@ -111,12 +112,12 @@ prefijo `ROLE_`) se cubrieron con dos casos explícitos en `JwtServicioTests` y 
 
 ```
 $ mvn.cmd test
-[INFO] Tests run: 61, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
 
 Desglose por clase: `EventoWebTests` 13 · `ApiJwtTests` 9 · `EventoRepositorioTests` 7 ·
-`JwtServicioTests` 7 · `JwtFiltroAutenticacionTests` 5 · `SeguridadConfigTests` 5 ·
+`JwtServicioTests` 8 · `JwtFiltroAutenticacionTests` 5 · `SeguridadConfigTests` 5 ·
 `EventoCatalogoTests` 4 · `EventoControllerTests` 4 · `EventoApiControllerTests` 3 ·
 `AuthControllerTests` 3 · `EventoTests` 1. Reportes detallados en `target/surefire-reports/`;
 cobertura en `target/site/jacoco/index.html`.
