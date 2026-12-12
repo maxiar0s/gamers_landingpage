@@ -1,6 +1,6 @@
 # GG Comunidad — eventos gamer
 
-Aplicación web en español para descubrir festivales, torneos y encuentros gamer. Spring Boot renderiza páginas Thymeleaf y consulta el catálogo desde MySQL mediante JDBC. La búsqueda pública y sus cinco filtros, las selecciones editoriales y las fichas protegidas leen de la tabla `eventos`.
+Aplicación web en español para descubrir festivales, torneos y encuentros gamer. Spring Boot renderiza páginas Thymeleaf y consulta el catálogo desde MySQL con Spring Data JPA. La búsqueda pública y sus cinco filtros, las selecciones editoriales y las fichas protegidas leen de la tabla `eventos`. Además expone una API REST con login JWT (ver «API REST con JWT»).
 
 ## Levantar con Docker Compose
 
@@ -54,9 +54,17 @@ mvn.cmd test
 
 Las cuentas se almacenan solo en memoria al iniciar la aplicación; cada contraseña se codifica con BCrypt. Estas credenciales públicas son únicamente para uso local de demostración: no deben reutilizarse en un entorno real.
 
+## API REST con JWT
+
+- `POST /api/login` (pública): recibe `{"username":"player","password":"pixel123"}` y devuelve `{"token":"...","tokenType":"Bearer","username":"player","roles":["GAMER"]}`. Credenciales inválidas → `401`; cuerpo vacío o sin campos → `400`.
+- `GET /api/eventos` (pública): mismo catálogo y filtros que la home (`q`, `categoria`, `juego`, `pais`, `experiencia`); responde JSON con los eventos.
+- `GET /api/eventos/{slug}` (privada): exige header `Authorization: Bearer <token>`; sin token o con token inválido → `401` JSON; slug inexistente → `404`.
+
+El token es un JWT HS256 firmado con el secreto de configuración `app.jwt.secret` (variable de entorno `JWT_SECRET`, mínimo 32 caracteres; sin comillas). El valor por defecto del repositorio es solo para desarrollo local: define un `JWT_SECRET` propio en cualquier despliegue público. La API no usa sesión ni CSRF (autenticación stateless por header); la web Thymeleaf mantiene su login por formulario con sesión y CSRF, y las fichas web siguen protegidas como antes.
+
 ## Catálogo y datos
 
-La tabla `comunidad_gamer.eventos` alimenta la agenda pública, búsqueda y detalle. Las consultas de búsqueda usan parámetros JDBC; valores como `q`, categoría, juego, país y experiencia no se interpolan en SQL. Si la tabla está vacía, la agenda y las selecciones editoriales aparecen vacías sin fallar; una ficha inexistente devuelve 404.
+La tabla `comunidad_gamer.eventos` alimenta la agenda pública, búsqueda y detalle. Las consultas de búsqueda usan parámetros JPA/JPQL ligados por el repositorio; valores como `q`, categoría, juego, país y experiencia no se interpolan en SQL. Si la tabla está vacía, la agenda y las selecciones editoriales aparecen vacías sin fallar; una ficha inexistente devuelve 404.
 
 `database/eventos.sql` crea la tabla e inserta/actualiza cuatro filas solo en la inicialización de un volumen nuevo. Para una base existente, conserva la tabla y sus registros: revisa/aplica cambios de esquema de forma controlada si fueran necesarios, sin restablecer el volumen. Las pruebas automatizadas usan una base H2 aislada en modo compatible con MySQL y no escriben en la base de Compose.
 
