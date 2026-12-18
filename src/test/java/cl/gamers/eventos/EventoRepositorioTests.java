@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -14,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class EventoRepositorioTests {
     @Autowired EventoRepositorio repo;
+    @Autowired UsuarioRepositorio usuarioRepo;
 
     private Evento guardar(String slug, String nombre, String categoria, String juego, String pais, String experiencia) {
         return repo.save(new Evento(slug, nombre, categoria, juego, pais, "Lugar",
@@ -90,6 +92,19 @@ class EventoRepositorioTests {
                         java.time.LocalDateTime.of(2029, 12, 31, 0, 0))
                 .stream().map(Evento::getSlug).toList();
         assertEquals(List.of("repo-proximo-1", "repo-proximo-2", "repo-proximo-3"), slugs);
+    }
+
+    @Test void findBySlugConCreadorCargaElCreadorJuntoAlEvento() {
+        Usuario creador = new Usuario("repo-creador-join", "repo-creador-join@gg.cl", "hash", "Creador",
+                Set.of(Rol.ORGANIZADOR));
+        usuarioRepo.saveAndFlush(creador);
+        Evento eventoCreado = guardar("repo-con-creador", "Con Creador", "Comunidad", "Retro", "Chile", "Familiar");
+        eventoCreado.setCreador(creador);
+        repo.saveAndFlush(eventoCreado);
+
+        Evento cargado = repo.findBySlugConCreador("repo-con-creador").orElseThrow();
+        assertEquals("repo-creador-join", cargado.getCreador().getUsername());
+        assertTrue(repo.findBySlugConCreador("no-existe-xyz").isEmpty());
     }
 
     @Test void savePersisteYAsignarIdAutogenerado() {

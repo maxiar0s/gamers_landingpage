@@ -32,6 +32,7 @@ public class EventoNuevoController {
     @GetMapping("/eventos/nuevo")
     public String formulario(Model model) {
         model.addAttribute("evento", new EventoForm());
+        model.addAttribute("edicion", false);
         return "nuevo-evento";
     }
 
@@ -57,7 +58,7 @@ public class EventoNuevoController {
                 form.getLugar(), form.getFechaInicio(), form.getExperiencia(), form.getResumen(), form.getDescripcion());
         evento.conDetalle(form.getDireccion(), form.getOrganizadores(), form.getExpositores(),
                 form.isEstacionamiento(), form.isLocomocion(), form.isComidas(), form.isAlojamiento(),
-                imagenUrl, textoOpcional(form.getVideoUrl()));
+                imagenUrl, EventoForm.textoOpcional(form.getVideoUrl()));
         evento.setCreador(creador);
         evento.setPublicado(true);
         eventos.save(evento);
@@ -91,7 +92,4 @@ public class EventoNuevoController {
         return texto.substring(0, Math.max(maximo, 1)).replaceAll("-+$", "");
     }
 
-    private static String textoOpcional(String texto) {
-        return texto == null || texto.isBlank() ? null : texto.trim();
-    }
 }

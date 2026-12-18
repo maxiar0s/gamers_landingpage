@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crear evento | GG Comunidad</title>
+  <title th:text="${edicion == true} ? 'Editar evento | GG Comunidad' : 'Crear evento | GG Comunidad'">Crear evento | GG Comunidad</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -12,17 +12,18 @@
   <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
   <nav aria-label="Navegación principal">
     <a th:href="@{/eventos}">Eventos</a>
-    <a class="active" th:href="@{/eventos/nuevo}">Crear evento</a>
+    <a class="active" th:href="@{/eventos/nuevo}" th:if="${edicion != true}">Crear evento</a>
     <a th:href="@{/perfil}">Mi perfil</a>
     <form method="post" th:action="@{/logout}" class="inline-logout"><button type="submit">Salir</button></form>
   </nav>
 </header>
 <main id="contenido" class="login-main">
   <section class="login-card evento-form-card">
-    <p class="eyebrow">Solo usuarios registrados</p>
-    <h1>Publica tu <span>evento gamer.</span></h1>
-    <p class="muted">Completa los detalles del encuentro, sus servicios y multimedia. Podrás ver la ficha publicada al guardar.</p>
-    <form method="post" th:action="@{/eventos/nuevo}" th:object="${evento}" enctype="multipart/form-data" class="login-form">
+    <p class="eyebrow" th:text="${edicion == true} ? 'Edita tu evento' : 'Solo usuarios registrados'">Solo usuarios registrados</p>
+    <h1 th:if="${edicion != true}">Publica tu <span>evento gamer.</span></h1>
+    <h1 th:if="${edicion == true}">Edita tu <span>evento gamer.</span></h1>
+    <p class="muted" th:text="${edicion == true} ? 'Actualiza los detalles del encuentro, sus servicios y multimedia. Los cambios se verán en la ficha al guardar.' : 'Completa los detalles del encuentro, sus servicios y multimedia. Podrás ver la ficha publicada al guardar.'">Completa los detalles del encuentro, sus servicios y multimedia. Podrás ver la ficha publicada al guardar.</p>
+    <form method="post" th:action="${edicion == true} ? @{/eventos/{slug}/editar(slug=${slug})} : @{/eventos/nuevo}" th:object="${evento}" enctype="multipart/form-data" class="login-form">
       <label for="nombre">Nombre del evento</label>
       <input id="nombre" th:field="*{nombre}" required>
       <p class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
@@ -84,7 +85,7 @@
       <input id="foto" type="file" th:field="*{foto}" accept="image/png,image/jpeg,image/webp">
       <p class="field-error" th:if="${#fields.hasErrors('foto')}" th:errors="*{foto}"></p>
 
-      <button class="button" type="submit">Publicar evento <span aria-hidden="true">→</span></button>
+      <button class="button" type="submit"><span th:text="${edicion == true} ? 'Guardar cambios' : 'Publicar evento'">Publicar evento</span> <span aria-hidden="true">→</span></button>
     </form>
     <a class="back-link" th:href="@{/eventos}">← Volver a eventos</a>
   </section>

@@ -104,4 +104,9 @@ public class EventoForm {
     public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
     public MultipartFile getFoto() { return foto; }
     public void setFoto(MultipartFile foto) { this.foto = foto; }
+
+    /** Recorta textos opcionales y convierte vacíos en null para persistirlos igual al crear y editar. */
+    public static String textoOpcional(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
+    }
 }

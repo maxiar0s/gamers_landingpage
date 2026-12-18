@@ -125,6 +125,26 @@ public class Evento {
         return this;
     }
 
+    /** Actualiza los datos editables del evento sin cambiar su slug, creador ni estado de publicación. */
+    public Evento actualizarDetalle(String nombre, String categoria, String juego, String pais,
+                                    String lugar, LocalDateTime fechaInicio, String experiencia,
+                                    String resumen, String descripcion, String direccion,
+                                    String organizadores, String expositores,
+                                    boolean estacionamiento, boolean locomocion, boolean comidas,
+                                    boolean alojamiento, String imagenUrl, String videoUrl) {
+        this.nombre = nombre;
+        this.categoria = categoria;
+        this.juego = juego;
+        this.pais = pais;
+        this.lugar = lugar;
+        this.fechaInicio = fechaInicio;
+        this.experiencia = experiencia;
+        this.resumen = resumen;
+        this.descripcion = descripcion;
+        return conDetalle(direccion, organizadores, expositores, estacionamiento, locomocion,
+                comidas, alojamiento, imagenUrl, videoUrl);
+    }
+
     public Long getId() { return id; }
     public String getSlug() { return slug; }
     public String getNombre() { return nombre; }

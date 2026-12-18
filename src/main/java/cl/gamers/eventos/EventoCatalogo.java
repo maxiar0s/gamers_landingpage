@@ -1,6 +1,7 @@
 package cl.gamers.eventos;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,6 +45,12 @@ public class EventoCatalogo {
 
     public Optional<Evento> porSlug(String slug) {
         return repositorio.findBySlug(slug);
+    }
+
+    /** Lectura con el creador cargado por JOIN FETCH, apta para evaluar permisos de edición. */
+    @Transactional(readOnly = true)
+    public Optional<Evento> porSlugConCreador(String slug) {
+        return repositorio.findBySlugConCreador(slug);
     }
 
     /** "2025-11-15" → 2025-11-15T00:00; texto vacío o inválido → null (sin filtro). */

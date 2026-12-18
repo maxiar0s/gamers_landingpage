@@ -1,6 +1,9 @@
 package cl.gamers.eventos;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,8 +38,26 @@ public class EventoController {
 
     @GetMapping("/eventos/{slug}")
     public String detalle(@PathVariable String slug, Model model) {
-        model.addAttribute("evento", catalogo.porSlug(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
+        Evento evento = catalogo.porSlugConCreador(slug)
+                .or(() -> catalogo.porSlug(slug))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("evento", evento);
+        model.addAttribute("puedeEditar", puedeEditar(evento, SecurityContextHolder.getContext().getAuthentication()));
         return "detalle";
+    }
+
+    static boolean puedeEditar(Evento evento, Authentication autenticacion) {
+        if (autenticacion == null || !autenticacion.isAuthenticated()
+                || autenticacion instanceof AnonymousAuthenticationToken) {
+            return false;
+        }
+        if (autenticacion.getAuthorities().stream()
+                .anyMatch(authority -> Rol.ADMIN.authority().equals(authority.getAuthority()))) {
+            return true;
+        }
+        Usuario creador = evento.getCreador();
+        return creador != null && creador.getUsername() != null
+                && creador.getUsername().equals(autenticacion.getName());
     }
 
     @GetMapping("/login") public String login() { return "login"; }

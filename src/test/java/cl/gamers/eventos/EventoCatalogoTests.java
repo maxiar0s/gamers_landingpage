@@ -66,6 +66,13 @@ class EventoCatalogoTests {
         assertEquals(LocalDateTime.of(2025, 11, 1, 23, 59, 59, 999_999_999), EventoCatalogo.finDelDia(" 2025-11-01 "));
     }
 
+    @Test void porSlugConCreadorDelegaEnLaConsultaConJoinFetch() {
+        when(repo.findBySlugConCreador("a")).thenReturn(Optional.of(evento("a")));
+        when(repo.findBySlugConCreador("no-existe")).thenReturn(Optional.empty());
+        assertEquals("a", catalogo.porSlugConCreador("a").orElseThrow().getSlug());
+        assertTrue(catalogo.porSlugConCreador("no-existe").isEmpty());
+    }
+
     @Test void porSlugDevuelveElEventoOCualquieraVacio() {
         when(repo.findBySlug("a")).thenReturn(Optional.of(evento("a")));
         when(repo.findBySlug("no-existe")).thenReturn(Optional.empty());

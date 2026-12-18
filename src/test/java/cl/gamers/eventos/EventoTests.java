@@ -61,6 +61,37 @@ class EventoTests {
                 e.getServicios());
     }
 
+    @Test void actualizarDetalleCambiaDatosEditablesSinTocarSlugCreadorNiPublicado() {
+        Evento e = evento();
+        Usuario organizador = new Usuario("organizador", "org@gg.cl", "hash", "Organizador", java.util.Set.of(Rol.ORGANIZADOR));
+        e.setCreador(organizador);
+        e.setPublicado(false);
+        LocalDateTime nuevaFecha = LocalDateTime.of(2026, 7, 20, 20, 0);
+
+        e.actualizarDetalle("Nuevo Nombre", "Torneo", "Valorant", "Peru", "Arena Nueva", nuevaFecha,
+                "Avanzada", "Nuevo resumen", "Nueva descripcion", "Calle Nueva 456", "Nuevos Organizadores",
+                "Nuevos Expositores", false, true, false, true, "/media/nueva.png", "https://youtu.be/nuevo");
+
+        assertEquals("pixel-santiago", e.getSlug());
+        assertSame(organizador, e.getCreador());
+        assertFalse(e.isPublicado());
+        assertEquals("Nuevo Nombre", e.getNombre());
+        assertEquals("Torneo", e.getCategoria());
+        assertEquals("Valorant", e.getJuego());
+        assertEquals("Peru", e.getPais());
+        assertEquals("Arena Nueva", e.getLugar());
+        assertEquals(nuevaFecha, e.getFechaInicio());
+        assertEquals("Avanzada", e.getExperiencia());
+        assertEquals("Nuevo resumen", e.getResumen());
+        assertEquals("Nueva descripcion", e.getDescripcion());
+        assertEquals("Calle Nueva 456", e.getDireccion());
+        assertEquals("Nuevos Organizadores", e.getOrganizadores());
+        assertEquals("Nuevos Expositores", e.getExpositores());
+        assertEquals(List.of("Locomoción colectiva", "Alojamiento"), e.getServicios());
+        assertEquals("/media/nueva.png", e.getImagenUrl());
+        assertEquals("https://youtu.be/nuevo", e.getVideoUrl());
+    }
+
     @Test void creadorYPublicacionSePuedenCambiar() {
         Evento e = evento();
         Usuario organizador = new Usuario("organizador", "org@gg.cl", "hash", "Organizador", java.util.Set.of(Rol.ORGANIZADOR));

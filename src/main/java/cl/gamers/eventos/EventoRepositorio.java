@@ -12,6 +12,10 @@ public interface EventoRepositorio extends JpaRepository<Evento, Long> {
 
     Optional<Evento> findBySlug(String slug);
 
+    /** Carga el evento con su creador inicializado para decidir la autorización sin LazyInitializationException. */
+    @Query("SELECT e FROM Evento e LEFT JOIN FETCH e.creador WHERE e.slug = :slug")
+    Optional<Evento> findBySlugConCreador(@Param("slug") String slug);
+
     List<Evento> findTop2ByOrderByIdDesc();
 
     List<Evento> findTop3ByPublicadoTrueAndFechaInicioAfterOrderByFechaInicioAsc(LocalDateTime ahora);
