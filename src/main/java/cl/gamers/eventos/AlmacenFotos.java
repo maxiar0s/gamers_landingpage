@@ -6,6 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -38,6 +39,7 @@ public class AlmacenFotos {
         if (archivo.getSize() > MAX_BYTES) {
             throw new IllegalArgumentException("La fotografía no puede superar los 5 MB");
         }
+        validarContenido(archivo, extension);
         String nombre = UUID.randomUUID() + extension;
         Path destino = directorio.resolve(nombre).normalize();
         if (!destino.startsWith(directorio)) {
@@ -67,5 +69,29 @@ public class AlmacenFotos {
             throw new IllegalArgumentException("Formato no permitido: usa PNG, JPG o WebP");
         }
         return extension;
+    }
+
+    /** Verifica la firma real del archivo: el Content-Type lo declara el cliente y no es confiable. */
+    private static void validarContenido(MultipartFile archivo, String extension) {
+        byte[] cabecera = new byte[12];
+        int leidos;
+        try (InputStream entrada = archivo.getInputStream()) {
+            leidos = entrada.readNBytes(cabecera, 0, cabecera.length);
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo leer la fotografía", e);
+        }
+        boolean valida = switch (extension) {
+            case ".png" -> leidos >= 8 && (cabecera[0] & 0xFF) == 0x89
+                    && cabecera[1] == 'P' && cabecera[2] == 'N' && cabecera[3] == 'G';
+            case ".jpg" -> leidos >= 3 && (cabecera[0] & 0xFF) == 0xFF
+                    && (cabecera[1] & 0xFF) == 0xD8 && (cabecera[2] & 0xFF) == 0xFF;
+            case ".webp" -> leidos >= 12
+                    && "RIFF".equals(new String(cabecera, 0, 4, StandardCharsets.US_ASCII))
+                    && "WEBP".equals(new String(cabecera, 8, 4, StandardCharsets.US_ASCII));
+            default -> false;
+        };
+        if (!valida) {
+            throw new IllegalArgumentException("El archivo no es una imagen PNG, JPG o WebP válida");
+        }
     }
 }

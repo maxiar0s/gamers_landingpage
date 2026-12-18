@@ -17,7 +17,7 @@ class AlmacenFotosTests {
 
     @Test void guardaPngConNombreUuidYDevuelveUrlMedia() throws Exception {
         AlmacenFotos almacen = new AlmacenFotos(directorio.toString());
-        byte[] contenido = {(byte) 0x89, 0x50, 0x4E, 0x47};
+        byte[] contenido = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
         String url = almacen.guardar(new MockMultipartFile("foto", "pixel.png", "image/png", contenido));
 
         assertTrue(url.matches("/media/[0-9a-f-]{36}\\.png"), url);
@@ -28,8 +28,10 @@ class AlmacenFotosTests {
     @Test void aceptaJpegYWebpConExtensionCorrecta() {
         AlmacenFotos almacen = new AlmacenFotos(directorio.toString());
 
-        String jpg = almacen.guardar(new MockMultipartFile("foto", "foto.jpg", "image/jpeg", new byte[]{1}));
-        String webp = almacen.guardar(new MockMultipartFile("foto", "foto.webp", "image/webp", new byte[]{2}));
+        String jpg = almacen.guardar(new MockMultipartFile("foto", "foto.jpg", "image/jpeg",
+                new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0}));
+        String webp = almacen.guardar(new MockMultipartFile("foto", "foto.webp", "image/webp",
+                new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P'}));
 
         assertTrue(jpg.startsWith("/media/") && jpg.endsWith(".jpg"), jpg);
         assertTrue(webp.startsWith("/media/") && webp.endsWith(".webp"), webp);
@@ -68,6 +70,19 @@ class AlmacenFotosTests {
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> almacen.guardar(traversal));
 
         assertEquals("Nombre de archivo no permitido", error.getMessage());
+        try (Stream<Path> archivos = Files.list(directorio)) {
+            assertEquals(0, archivos.count());
+        }
+    }
+
+    @Test void rechazaContenidoQueNoEsLaImagenDeclarada() throws Exception {
+        AlmacenFotos almacen = new AlmacenFotos(directorio.toString());
+        MultipartFile falsa = new MockMultipartFile("foto", "falsa.png", "image/png",
+                "<html><script>alert(1)</script></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> almacen.guardar(falsa));
+
+        assertEquals("El archivo no es una imagen PNG, JPG o WebP válida", error.getMessage());
         try (Stream<Path> archivos = Files.list(directorio)) {
             assertEquals(0, archivos.count());
         }

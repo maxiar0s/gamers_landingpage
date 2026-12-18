@@ -94,7 +94,7 @@ class EventoNuevoWebTests {
                         .param("confirmarPassword", "clave-segura-123"))
                 .andExpect(redirectedUrl("/login"));
 
-        byte[] imagen = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D};
+        byte[] imagen = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
         MockMultipartFile foto = new MockMultipartFile("foto", "galeria.png", "image/png", imagen);
         mvc.perform(multipart("/eventos/nuevo").file(foto).with(csrf()).with(user(username))
                         .param("nombre", "Festival Integracion Galeria")
