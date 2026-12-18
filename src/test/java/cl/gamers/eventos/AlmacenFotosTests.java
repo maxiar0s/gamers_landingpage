@@ -88,6 +88,21 @@ class AlmacenFotosTests {
         }
     }
 
+    @Test void rechazaPngConSoloLosPrimerosCuatroBytesDeFirma() throws Exception {
+        AlmacenFotos almacen = new AlmacenFotos(directorio.toString());
+        byte[] firmaIncompleta = {(byte) 0x89, 0x50, 0x4E, 0x47, 0, 0, 0, 0};
+        MultipartFile archivo = new MockMultipartFile(
+                "foto", "falsa.png", "image/png", firmaIncompleta);
+
+        IllegalArgumentException error =
+                assertThrows(IllegalArgumentException.class, () -> almacen.guardar(archivo));
+
+        assertEquals("El archivo no es una imagen PNG, JPG o WebP válida", error.getMessage());
+        try (Stream<Path> archivos = Files.list(directorio)) {
+            assertEquals(0, archivos.count());
+        }
+    }
+
     @Test void rechazaArchivoVacio() {
         AlmacenFotos almacen = new AlmacenFotos(directorio.toString());
         MultipartFile vacio = new MockMultipartFile("foto", "vacio.png", "image/png", new byte[0]);

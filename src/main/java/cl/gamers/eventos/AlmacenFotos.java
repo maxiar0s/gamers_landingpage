@@ -82,7 +82,8 @@ public class AlmacenFotos {
         }
         boolean valida = switch (extension) {
             case ".png" -> leidos >= 8 && (cabecera[0] & 0xFF) == 0x89
-                    && cabecera[1] == 'P' && cabecera[2] == 'N' && cabecera[3] == 'G';
+                    && cabecera[1] == 'P' && cabecera[2] == 'N' && cabecera[3] == 'G'
+                    && cabecera[4] == 0x0D && cabecera[5] == 0x0A && cabecera[6] == 0x1A && cabecera[7] == 0x0A;
             case ".jpg" -> leidos >= 3 && (cabecera[0] & 0xFF) == 0xFF
                     && (cabecera[1] & 0xFF) == 0xD8 && (cabecera[2] & 0xFF) == 0xFF;
             case ".webp" -> leidos >= 12
