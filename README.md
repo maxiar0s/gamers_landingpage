@@ -52,7 +52,7 @@ mvn.cmd test
 | `organizador` | `arena123` | Gamer y organizador |
 | `invitado` | `retro123` | Gamer |
 
-Las cuentas se almacenan solo en memoria al iniciar la aplicación; cada contraseña se codifica con BCrypt. Estas credenciales públicas son únicamente para uso local de demostración: no deben reutilizarse en un entorno real.
+Las cuentas se guardan en la tabla `usuarios` (con sus roles en `usuario_roles`) y se crean al iniciar la aplicación si no existen; cada contraseña se codifica con BCrypt. La propiedad `app.demo.usuarios=false` desactiva esa creación. Estas credenciales públicas son únicamente para uso local de demostración: no deben reutilizarse en un entorno real.
 
 ## API REST con JWT
 

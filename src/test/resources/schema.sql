@@ -1,4 +1,28 @@
+DROP TABLE IF EXISTS usuario_roles;
+DROP TABLE IF EXISTS usuario_juegos;
+DROP TABLE IF EXISTS usuarios;
 DROP TABLE IF EXISTS eventos;
+CREATE TABLE usuarios (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    nombre_completo VARCHAR(120) NOT NULL,
+    avatar_url VARCHAR(300),
+    notificaciones_email BOOLEAN NOT NULL,
+    notificaciones_push BOOLEAN NOT NULL,
+    enabled BOOLEAN NOT NULL
+);
+CREATE TABLE usuario_roles (
+    usuario_id BIGINT NOT NULL,
+    rol VARCHAR(20) NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+CREATE TABLE usuario_juegos (
+    usuario_id BIGINT NOT NULL,
+    juego VARCHAR(80) NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
 CREATE TABLE eventos (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     slug VARCHAR(80) NOT NULL UNIQUE,

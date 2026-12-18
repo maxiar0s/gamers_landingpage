@@ -2,6 +2,30 @@
 CREATE DATABASE IF NOT EXISTS comunidad_gamer CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE comunidad_gamer;
 
+CREATE TABLE IF NOT EXISTS usuarios (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    nombre_completo VARCHAR(120) NOT NULL,
+    avatar_url VARCHAR(300),
+    notificaciones_email BOOLEAN NOT NULL,
+    notificaciones_push BOOLEAN NOT NULL,
+    enabled BOOLEAN NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS usuario_roles (
+    usuario_id BIGINT NOT NULL,
+    rol VARCHAR(20) NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS usuario_juegos (
+    usuario_id BIGINT NOT NULL,
+    juego VARCHAR(80) NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS eventos (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     slug VARCHAR(80) NOT NULL UNIQUE,

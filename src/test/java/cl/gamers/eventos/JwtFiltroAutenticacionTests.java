@@ -8,7 +8,9 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -17,7 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JwtFiltroAutenticacionTests {
     private final JwtServicio jwt = new JwtServicio("secreto-de-pruebas-con-al-menos-32-caracteres", 3_600_000);
-    private final UserDetailsService usuarios = new SeguridadConfig().users(new SeguridadConfig().passwordEncoder());
+    private final UserDetailsService usuarios = new InMemoryUserDetailsManager(
+            User.withUsername("player").password("{noop}pixel123").roles("GAMER").build(),
+            User.withUsername("organizador").password("{noop}arena123").roles("GAMER", "ORGANIZADOR").build(),
+            User.withUsername("invitado").password("{noop}retro123").roles("GAMER").build());
     private final JwtFiltroAutenticacion filtro = new JwtFiltroAutenticacion(jwt, usuarios);
 
     @AfterEach void limpiarContexto() {
