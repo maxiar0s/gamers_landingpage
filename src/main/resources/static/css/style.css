@@ -5,3 +5,8 @@
 .check { display: flex; align-items: center; gap: 0.5rem; }
 .inline-logout { display: inline; }
 .inline-logout button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.evento-form-card { max-width: 720px; }
+.login-form select, .login-form textarea { font: inherit; color: var(--ink); background: #111219; border: 1px solid var(--line); border-radius: 5px; min-height: 46px; padding: .65rem .8rem; width: 100%; }
+.login-form textarea { min-height: 100px; resize: vertical; }
+.login-form .check input { width: auto; min-height: auto; }
+.login-form input[type="file"] { padding: .5rem; }

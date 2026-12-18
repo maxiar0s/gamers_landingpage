@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear evento | GG Comunidad</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/eventos}">Eventos</a>
+    <a class="active" th:href="@{/eventos/nuevo}">Crear evento</a>
+    <a th:href="@{/perfil}">Mi perfil</a>
+    <form method="post" th:action="@{/logout}" class="inline-logout"><button type="submit">Salir</button></form>
+  </nav>
+</header>
+<main id="contenido" class="login-main">
+  <section class="login-card evento-form-card">
+    <p class="eyebrow">Solo usuarios registrados</p>
+    <h1>Publica tu <span>evento gamer.</span></h1>
+    <p class="muted">Completa los detalles del encuentro, sus servicios y multimedia. Podrás ver la ficha publicada al guardar.</p>
+    <form method="post" th:action="@{/eventos/nuevo}" th:object="${evento}" enctype="multipart/form-data" class="login-form">
+      <label for="nombre">Nombre del evento</label>
+      <input id="nombre" th:field="*{nombre}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+
+      <label for="categoria">Categoría</label>
+      <input id="categoria" th:field="*{categoria}" placeholder="Festival, Torneo, Comunidad" required>
+      <p class="field-error" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></p>
+
+      <label for="juego">Juego o tema</label>
+      <input id="juego" th:field="*{juego}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('juego')}" th:errors="*{juego}"></p>
+
+      <label for="pais">País</label>
+      <input id="pais" th:field="*{pais}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}"></p>
+
+      <label for="lugar">Lugar</label>
+      <input id="lugar" th:field="*{lugar}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('lugar')}" th:errors="*{lugar}"></p>
+
+      <label for="direccion">Dirección</label>
+      <input id="direccion" th:field="*{direccion}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></p>
+
+      <label for="fechaInicio">Fecha y hora de inicio</label>
+      <input id="fechaInicio" type="datetime-local" th:field="*{fechaInicio}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}"></p>
+
+      <label for="experiencia">Experiencia sugerida</label>
+      <input id="experiencia" th:field="*{experiencia}" placeholder="Principiante, Intermedia, Avanzada" required>
+      <p class="field-error" th:if="${#fields.hasErrors('experiencia')}" th:errors="*{experiencia}"></p>
+
+      <label for="resumen">Resumen</label>
+      <textarea id="resumen" th:field="*{resumen}" rows="3" maxlength="300" required></textarea>
+      <p class="field-error" th:if="${#fields.hasErrors('resumen')}" th:errors="*{resumen}"></p>
+
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" th:field="*{descripcion}" rows="5" required></textarea>
+      <p class="field-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></p>
+
+      <label for="organizadores">Organizadores (opcional)</label>
+      <input id="organizadores" th:field="*{organizadores}">
+      <p class="field-error" th:if="${#fields.hasErrors('organizadores')}" th:errors="*{organizadores}"></p>
+
+      <label for="expositores">Principales expositores (opcional)</label>
+      <input id="expositores" th:field="*{expositores}">
+      <p class="field-error" th:if="${#fields.hasErrors('expositores')}" th:errors="*{expositores}"></p>
+
+      <label class="check"><input type="checkbox" th:field="*{estacionamiento}"> Estacionamiento</label>
+      <label class="check"><input type="checkbox" th:field="*{locomocion}"> Locomoción colectiva</label>
+      <label class="check"><input type="checkbox" th:field="*{comidas}"> Servicio de comidas</label>
+      <label class="check"><input type="checkbox" th:field="*{alojamiento}"> Alojamiento</label>
+
+      <label for="videoUrl">Video del evento (URL http o https, opcional)</label>
+      <input id="videoUrl" type="url" th:field="*{videoUrl}" placeholder="https://www.youtube.com/watch?v=...">
+      <p class="field-error" th:if="${#fields.hasErrors('videoUrl')}" th:errors="*{videoUrl}"></p>
+
+      <label for="foto">Fotografía del evento (PNG, JPG o WebP, hasta 5 MB, opcional)</label>
+      <input id="foto" type="file" th:field="*{foto}" accept="image/png,image/jpeg,image/webp">
+      <p class="field-error" th:if="${#fields.hasErrors('foto')}" th:errors="*{foto}"></p>
+
+      <button class="button" type="submit">Publicar evento <span aria-hidden="true">→</span></button>
+    </form>
+    <a class="back-link" th:href="@{/eventos}">← Volver a eventos</a>
+  </section>
+</main>
+<footer>
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <p class="footer-note">Los eventos publicados quedan disponibles en la agenda para la comunidad.</p>
+</footer>
+</body>
+</html>

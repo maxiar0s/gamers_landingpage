@@ -6,4 +6,5 @@ target/
 .DS_Store
 odd/
 docs/
+uploads/
 Thumbs.db
