@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi perfil | GG Comunidad</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/eventos}">Eventos</a>
+    <a class="active" th:href="@{/perfil}">Mi perfil</a>
+    <form method="post" th:action="@{/logout}" class="inline-logout"><button type="submit">Salir</button></form>
+  </nav>
+</header>
+<main id="contenido" class="login-main">
+  <section class="login-card">
+    <p class="eyebrow">Hola, <span th:text="${usuario.username}">player</span></p>
+    <h1>Tu <span>perfil gamer.</span></h1>
+    <div class="alert success" th:if="${perfilActualizado}">Perfil actualizado correctamente.</div>
+    <div class="alert success" th:if="${usuario.avatarUrl}">
+      <img th:src="${usuario.avatarUrl}" alt="Avatar de usuario" width="64" height="64">
+    </div>
+    <form method="post" th:action="@{/perfil}" th:object="${perfil}" class="login-form">
+      <label for="nombreCompleto">Nombre completo</label>
+      <input id="nombreCompleto" th:field="*{nombreCompleto}" autocomplete="name" required>
+      <p class="field-error" th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}"></p>
+
+      <label for="avatarUrl">Avatar (URL de la imagen)</label>
+      <input id="avatarUrl" type="url" th:field="*{avatarUrl}" placeholder="https://...">
+      <p class="field-error" th:if="${#fields.hasErrors('avatarUrl')}" th:errors="*{avatarUrl}"></p>
+
+      <label for="juegos">Juegos de interés (separados por coma)</label>
+      <textarea id="juegos" th:field="*{juegos}" rows="3" placeholder="Valorant, Retro, Minecraft"></textarea>
+      <p class="field-error" th:if="${#fields.hasErrors('juegos')}" th:errors="*{juegos}"></p>
+
+      <label class="check"><input type="checkbox" th:field="*{notificacionesEmail}"> Notificaciones por correo</label>
+      <label class="check"><input type="checkbox" th:field="*{notificacionesPush}"> Notificaciones push</label>
+
+      <button class="button" type="submit">Guardar perfil <span aria-hidden="true">→</span></button>
+    </form>
+    <a class="back-link" th:href="@{/eventos}">← Volver a eventos</a>
+  </section>
+</main>
+<footer>
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <p class="footer-note">Tus datos solo se usan para personalizar tu experiencia.</p>
+</footer>
+</body>
+</html>

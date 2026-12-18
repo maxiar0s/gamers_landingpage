@@ -73,5 +73,7 @@ La tabla `comunidad_gamer.eventos` alimenta la agenda pública, búsqueda y deta
 - `GET /` y `GET /eventos`: agenda pública. Filtros: `q`, `categoria`, `juego`, `pais`, `experiencia`.
 - `GET /eventos/{slug}`: ficha detallada protegida por autenticación.
 - `GET /login`: acceso de usuario; Spring Security gestiona autenticación y tokens CSRF.
+- `GET /registro` y `POST /registro`: registro público (nombre de usuario, correo, contraseña). La clave se guarda codificada con BCrypt y la cuenta recibe el rol `GAMER`.
+- `GET /perfil` y `POST /perfil`: perfil del usuario autenticado con avatar, juegos de interés y preferencias de notificación.
 
 Las fechas y ubicaciones son contenido de muestra; confirma los datos con cada organización.

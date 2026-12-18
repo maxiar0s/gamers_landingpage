@@ -64,7 +64,7 @@ public class SeguridadConfig {
     /** Web Thymeleaf: login por formulario con sesión y CSRF, como en las semanas anteriores. */
     @Bean @Order(2) SecurityFilterChain web(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/", "/eventos", "/css/**", "/error").permitAll()
+                    .requestMatchers("/", "/eventos", "/registro", "/css/**", "/error").permitAll()
                     .requestMatchers("/eventos/**").authenticated()
                     .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
