@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
+
 @Controller
 public class EventoController {
     private final EventoCatalogo catalogo;
@@ -18,12 +20,16 @@ public class EventoController {
                           @RequestParam(required = false, defaultValue = "") String categoria,
                           @RequestParam(required = false, defaultValue = "") String juego,
                           @RequestParam(required = false, defaultValue = "") String pais,
-                          @RequestParam(required = false, defaultValue = "") String experiencia, Model model) {
-        model.addAttribute("eventos", catalogo.buscar(q, categoria, juego, pais, experiencia));
+                          @RequestParam(required = false, defaultValue = "") String experiencia,
+                          @RequestParam(required = false, defaultValue = "") String desde,
+                          @RequestParam(required = false, defaultValue = "") String hasta, Model model) {
+        model.addAttribute("eventos", catalogo.buscar(q, categoria, juego, pais, experiencia, desde, hasta));
         model.addAttribute("recientes", catalogo.recientes());
+        model.addAttribute("proximos", catalogo.proximos(LocalDateTime.now()));
         model.addAttribute("populares", catalogo.popularesMuestra());
         model.addAttribute("q", q); model.addAttribute("categoria", categoria); model.addAttribute("juego", juego);
         model.addAttribute("pais", pais); model.addAttribute("experiencia", experiencia);
+        model.addAttribute("desde", desde); model.addAttribute("hasta", hasta);
         return "eventos";
     }
 

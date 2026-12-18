@@ -34,15 +34,27 @@ CREATE TABLE IF NOT EXISTS eventos (
     juego VARCHAR(100) NOT NULL,
     pais VARCHAR(80) NOT NULL,
     lugar VARCHAR(180) NOT NULL,
-    fecha VARCHAR(80) NOT NULL,
+    fecha_inicio DATETIME NOT NULL,
     experiencia VARCHAR(50) NOT NULL,
     resumen VARCHAR(300) NOT NULL,
-    descripcion TEXT NOT NULL
+    descripcion TEXT NOT NULL,
+    direccion VARCHAR(180),
+    organizadores VARCHAR(200),
+    expositores VARCHAR(200),
+    estacionamiento BOOLEAN NOT NULL DEFAULT FALSE,
+    locomocion BOOLEAN NOT NULL DEFAULT FALSE,
+    comidas BOOLEAN NOT NULL DEFAULT FALSE,
+    alojamiento BOOLEAN NOT NULL DEFAULT FALSE,
+    imagen_url VARCHAR(300),
+    video_url VARCHAR(300),
+    publicado BOOLEAN NOT NULL DEFAULT TRUE,
+    creador_id BIGINT,
+    FOREIGN KEY (creador_id) REFERENCES usuarios(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO eventos (slug,nombre,categoria,juego,pais,lugar,fecha,experiencia,resumen,descripcion) VALUES
-('pixel-santiago','Festival Pixel Santiago','Festival','Videojuegos','Chile','Centro Cultural GAM','15 de noviembre','Familiar','Encuentro de videojuegos independientes, arcades y comunidad local.','Una jornada para descubrir creadores independientes, jugar clásicos arcade y compartir con comunidades de todo Chile.'),
-('arena-cosplay','Arena Cosplay y eSports','Competencia','Valorant','Chile','Movistar Arena, Santiago','22 de noviembre','Avanzada','Finales de eSports y pasarela de cosplay en una misma arena.','Vive las finales regionales, conoce a cosplayers invitados y participa en actividades para la comunidad.'),
-('retro-valpo','Retro Gaming Valparaiso','Comunidad','Retro','Chile','Parque Cultural de Valparaiso','29 de noviembre','Principiante','Consolas clásicas, torneos amistosos e historia gamer.','Una experiencia para jugar en familia, aprender sobre la historia de los videojuegos y participar en torneos amistosos.'),
-('pixel-mendoza','Conecta Gamer Mendoza','Festival','League of Legends','Argentina','Espacio Cultural Julio Le Parc','6 de diciembre','Intermedia','Torneos, desarrolladores y cultura digital en Mendoza.','Jornada con torneos comunitarios, charlas de desarrollo y encuentros entre jugadores de la región.')
-ON DUPLICATE KEY UPDATE nombre=VALUES(nombre), categoria=VALUES(categoria), juego=VALUES(juego), pais=VALUES(pais), lugar=VALUES(lugar), fecha=VALUES(fecha), experiencia=VALUES(experiencia), resumen=VALUES(resumen), descripcion=VALUES(descripcion);
+INSERT INTO eventos (slug,nombre,categoria,juego,pais,lugar,fecha_inicio,experiencia,resumen,descripcion) VALUES
+('pixel-santiago','Festival Pixel Santiago','Festival','Videojuegos','Chile','Centro Cultural GAM','2025-11-15 10:00:00','Familiar','Encuentro de videojuegos independientes, arcades y comunidad local.','Una jornada para descubrir creadores independientes, jugar clásicos arcade y compartir con comunidades de todo Chile.'),
+('arena-cosplay','Arena Cosplay y eSports','Competencia','Valorant','Chile','Movistar Arena, Santiago','2025-11-22 12:00:00','Avanzada','Finales de eSports y pasarela de cosplay en una misma arena.','Vive las finales regionales, conoce a cosplayers invitados y participa en actividades para la comunidad.'),
+('retro-valpo','Retro Gaming Valparaiso','Comunidad','Retro','Chile','Parque Cultural de Valparaiso','2025-11-29 11:00:00','Principiante','Consolas clásicas, torneos amistosos e historia gamer.','Una experiencia para jugar en familia, aprender sobre la historia de los videojuegos y participar en torneos amistosos.'),
+('pixel-mendoza','Conecta Gamer Mendoza','Festival','League of Legends','Argentina','Espacio Cultural Julio Le Parc','2025-12-06 10:00:00','Intermedia','Torneos, desarrolladores y cultura digital en Mendoza.','Jornada con torneos comunitarios, charlas de desarrollo y encuentros entre jugadores de la región.')
+ON DUPLICATE KEY UPDATE nombre=VALUES(nombre), categoria=VALUES(categoria), juego=VALUES(juego), pais=VALUES(pais), lugar=VALUES(lugar), fecha_inicio=VALUES(fecha_inicio), experiencia=VALUES(experiencia), resumen=VALUES(resumen), descripcion=VALUES(descripcion);

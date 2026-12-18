@@ -16,7 +16,8 @@ class EventoRepositorioTests {
     @Autowired EventoRepositorio repo;
 
     private Evento guardar(String slug, String nombre, String categoria, String juego, String pais, String experiencia) {
-        return repo.save(new Evento(slug, nombre, categoria, juego, pais, "Lugar", "Fecha",
+        return repo.save(new Evento(slug, nombre, categoria, juego, pais, "Lugar",
+                java.time.LocalDateTime.of(2025, 11, 15, 10, 0),
                 experiencia, "Resumen de " + slug, "Descripción"));
     }
 
@@ -60,6 +61,35 @@ class EventoRepositorioTests {
         assertTrue(repo.findBySlug("pixel-santiago").isPresent());
         assertEquals("Festival Pixel Santiago", repo.findBySlug("pixel-santiago").orElseThrow().getNombre());
         assertTrue(repo.findBySlug("no-existe-xyz").isEmpty());
+    }
+
+    @Test void buscarFiltraPorRangoDeFechas() {
+        repo.save(new Evento("repo-fecha-antes", "Antes", "Comunidad", "Retro", "Chile", "Lugar",
+                java.time.LocalDateTime.of(2025, 10, 1, 10, 0), "Familiar", "Resumen antes", "D"));
+        repo.save(new Evento("repo-fecha-dentro", "Dentro", "Comunidad", "Retro", "Chile", "Lugar",
+                java.time.LocalDateTime.of(2025, 11, 15, 10, 0), "Familiar", "Resumen dentro", "D"));
+        repo.save(new Evento("repo-fecha-despues", "Despues", "Comunidad", "Retro", "Chile", "Lugar",
+                java.time.LocalDateTime.of(2026, 1, 10, 10, 0), "Familiar", "Resumen despues", "D"));
+
+        List<String> slugs = repo.buscar(null, null, null, null, null,
+                        java.time.LocalDateTime.of(2025, 11, 1, 0, 0),
+                        java.time.LocalDateTime.of(2025, 12, 1, 0, 0))
+                .stream().map(Evento::getSlug).toList();
+
+        assertTrue(slugs.contains("repo-fecha-dentro"));
+        assertFalse(slugs.contains("repo-fecha-antes"));
+        assertFalse(slugs.contains("repo-fecha-despues"));
+    }
+
+    @Test void proximosDevuelveSoloFuturosOrdenadosYComoMaximoTres() {
+        for (int mes = 1; mes <= 4; mes++) {
+            repo.save(new Evento("repo-proximo-" + mes, "Proximo " + mes, "Comunidad", "Retro", "Chile", "Lugar",
+                    java.time.LocalDateTime.of(2030, mes, 1, 10, 0), "Familiar", "Resumen", "D"));
+        }
+        List<String> slugs = repo.findTop3ByPublicadoTrueAndFechaInicioAfterOrderByFechaInicioAsc(
+                        java.time.LocalDateTime.of(2029, 12, 31, 0, 0))
+                .stream().map(Evento::getSlug).toList();
+        assertEquals(List.of("repo-proximo-1", "repo-proximo-2", "repo-proximo-3"), slugs);
     }
 
     @Test void savePersisteYAsignarIdAutogenerado() {

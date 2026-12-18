@@ -6,6 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +19,7 @@ class EventoCatalogoTests {
     @InjectMocks EventoCatalogo catalogo;
 
     private static Evento evento(String slug) {
-        return new Evento(slug, "N", "C", "J", "Chile", "L", "F", "Familiar", "R", "D");
+        return new Evento(slug, "N", "C", "J", "Chile", "L", java.time.LocalDateTime.of(2025, 11, 15, 10, 0), "Familiar", "R", "D");
     }
 
     @Test void buscarNormalizaFiltrosAntesDeConsultar() {
@@ -40,6 +41,29 @@ class EventoCatalogoTests {
                 .thenReturn(List.of(evento("pixel-santiago")));
         assertEquals("b", catalogo.recientes().get(0).getSlug());
         assertEquals("pixel-santiago", catalogo.popularesMuestra().get(0).getSlug());
+    }
+
+    @Test void proximosDelegaConElInstanteRecibido() {
+        LocalDateTime ahora = LocalDateTime.of(2025, 11, 1, 0, 0);
+        when(repo.findTop3ByPublicadoTrueAndFechaInicioAfterOrderByFechaInicioAsc(ahora))
+                .thenReturn(List.of(evento("a")));
+        assertEquals(1, catalogo.proximos(ahora).size());
+    }
+
+    @Test void buscarConFechasConvierteLosDiasAlRangoCompleto() {
+        when(repo.buscar(null, null, null, null, null,
+                LocalDateTime.of(2025, 11, 1, 0, 0), LocalDateTime.of(2025, 11, 30, 23, 59, 59, 999_999_999)))
+                .thenReturn(List.of(evento("a")));
+        assertEquals(1, catalogo.buscar("", "", "", "", "", "2025-11-01", "2025-11-30").size());
+    }
+
+    @Test void unaFechaVaciaOInvalidaNoFiltra() {
+        assertNull(EventoCatalogo.inicioDelDia(null));
+        assertNull(EventoCatalogo.inicioDelDia("   "));
+        assertNull(EventoCatalogo.inicioDelDia("no-es-fecha"));
+        assertNull(EventoCatalogo.finDelDia("2025-13-40"));
+        assertEquals(LocalDateTime.of(2025, 11, 1, 0, 0), EventoCatalogo.inicioDelDia("2025-11-01"));
+        assertEquals(LocalDateTime.of(2025, 11, 1, 23, 59, 59, 999_999_999), EventoCatalogo.finDelDia(" 2025-11-01 "));
     }
 
     @Test void porSlugDevuelveElEventoOCualquieraVacio() {

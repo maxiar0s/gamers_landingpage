@@ -57,8 +57,8 @@ class EventoWebTests {
     }
 
     @Test void databaseEventsAreVisibleThroughPublicSearchAndProtectedDetails() throws Exception {
-        jdbc.update("INSERT INTO eventos (slug,nombre,categoria,juego,pais,lugar,fecha,experiencia,resumen,descripcion) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                "database-proof", "Evento Solo en BD", "Torneo", "Minecraft", "Chile", "Centro Gamer", "10 de enero", "Principiante", "Fila leída desde MySQL-compatible DB.", "Detalle cargado desde la base de datos.");
+        jdbc.update("INSERT INTO eventos (slug,nombre,categoria,juego,pais,lugar,fecha_inicio,experiencia,resumen,descripcion) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                "database-proof", "Evento Solo en BD", "Torneo", "Minecraft", "Chile", "Centro Gamer", java.time.LocalDateTime.of(2026, 1, 10, 18, 0), "Principiante", "Fila leída desde MySQL-compatible DB.", "Detalle cargado desde la base de datos.");
         mvc.perform(get("/eventos").param("q", "Solo en BD")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Evento Solo en BD")));
         mvc.perform(get("/eventos/database-proof")).andExpect(status().is3xxRedirection())

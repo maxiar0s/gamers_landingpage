@@ -1,7 +1,7 @@
+DROP TABLE IF EXISTS eventos;
 DROP TABLE IF EXISTS usuario_roles;
 DROP TABLE IF EXISTS usuario_juegos;
 DROP TABLE IF EXISTS usuarios;
-DROP TABLE IF EXISTS eventos;
 CREATE TABLE usuarios (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -31,8 +31,20 @@ CREATE TABLE eventos (
     juego VARCHAR(100) NOT NULL,
     pais VARCHAR(80) NOT NULL,
     lugar VARCHAR(180) NOT NULL,
-    fecha VARCHAR(80) NOT NULL,
+    direccion VARCHAR(180),
+    fecha_inicio TIMESTAMP NOT NULL,
     experiencia VARCHAR(50) NOT NULL,
     resumen VARCHAR(300) NOT NULL,
-    descripcion CLOB NOT NULL
+    descripcion CLOB NOT NULL,
+    organizadores VARCHAR(200),
+    expositores VARCHAR(200),
+    estacionamiento BOOLEAN NOT NULL DEFAULT FALSE,
+    locomocion BOOLEAN NOT NULL DEFAULT FALSE,
+    comidas BOOLEAN NOT NULL DEFAULT FALSE,
+    alojamiento BOOLEAN NOT NULL DEFAULT FALSE,
+    imagen_url VARCHAR(300),
+    video_url VARCHAR(300),
+    publicado BOOLEAN NOT NULL DEFAULT TRUE,
+    creador_id BIGINT,
+    FOREIGN KEY (creador_id) REFERENCES usuarios(id)
 );

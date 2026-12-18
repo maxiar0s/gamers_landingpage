@@ -20,7 +20,7 @@ class EventoApiControllerTests {
     @InjectMocks EventoApiController controller;
 
     private static Evento evento(String slug) {
-        return new Evento(slug, "N", "C", "J", "Chile", "L", "F", "Familiar", "R", "D");
+        return new Evento(slug, "N", "C", "J", "Chile", "L", java.time.LocalDateTime.of(2025, 11, 15, 10, 0), "Familiar", "R", "D");
     }
 
     @Test void listadoDelegaLaBusquedaConTodosLosFiltros() {

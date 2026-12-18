@@ -22,18 +22,20 @@ class EventoControllerTests {
     @InjectMocks EventoController controller;
 
     private static Evento evento(String slug) {
-        return new Evento(slug, "N", "C", "J", "Chile", "L", "F", "Familiar", "R", "D");
+        return new Evento(slug, "N", "C", "J", "Chile", "L", java.time.LocalDateTime.of(2025, 11, 15, 10, 0), "Familiar", "R", "D");
     }
 
     @Test void eventosExponeListasYFiltrosEnElModelo() {
-        when(catalogo.buscar("pixel", "Festival", "", "", "")).thenReturn(List.of(evento("a")));
+        when(catalogo.buscar("pixel", "Festival", "", "", "", "", "")).thenReturn(List.of(evento("a")));
         when(catalogo.recientes()).thenReturn(List.of(evento("b")));
+        when(catalogo.proximos(any())).thenReturn(List.of(evento("c")));
         when(catalogo.popularesMuestra()).thenReturn(List.of(evento("a")));
         Model model = new ExtendedModelMap();
-        String vista = controller.eventos("pixel", "Festival", "", "", "", model);
+        String vista = controller.eventos("pixel", "Festival", "", "", "", "", "", model);
         assertEquals("eventos", vista);
         assertEquals(1, ((List<?>) model.getAttribute("eventos")).size());
         assertEquals(1, ((List<?>) model.getAttribute("recientes")).size());
+        assertEquals(1, ((List<?>) model.getAttribute("proximos")).size());
         assertEquals(1, ((List<?>) model.getAttribute("populares")).size());
         assertEquals("pixel", model.getAttribute("q"));
         assertEquals("Festival", model.getAttribute("categoria"));

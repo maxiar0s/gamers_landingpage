@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,8 @@ public interface EventoRepositorio extends JpaRepository<Evento, Long> {
 
     List<Evento> findTop2ByOrderByIdDesc();
 
+    List<Evento> findTop3ByPublicadoTrueAndFechaInicioAfterOrderByFechaInicioAsc(LocalDateTime ahora);
+
     /** Filtros opcionales (null = sin filtro); cada patrón ya viene normalizado como "%texto%". */
     @Query("SELECT e FROM Evento e WHERE "
             + "(:q IS NULL OR LOWER(e.nombre) LIKE :q OR LOWER(e.resumen) LIKE :q) "
@@ -20,12 +23,21 @@ public interface EventoRepositorio extends JpaRepository<Evento, Long> {
             + "AND (:juego IS NULL OR LOWER(e.juego) LIKE :juego) "
             + "AND (:pais IS NULL OR LOWER(e.pais) LIKE :pais) "
             + "AND (:experiencia IS NULL OR LOWER(e.experiencia) LIKE :experiencia) "
+            + "AND (:desde IS NULL OR e.fechaInicio >= :desde) "
+            + "AND (:hasta IS NULL OR e.fechaInicio <= :hasta) "
             + "ORDER BY e.id")
     List<Evento> buscar(@Param("q") String q,
                         @Param("categoria") String categoria,
                         @Param("juego") String juego,
                         @Param("pais") String pais,
-                        @Param("experiencia") String experiencia);
+                        @Param("experiencia") String experiencia,
+                        @Param("desde") LocalDateTime desde,
+                        @Param("hasta") LocalDateTime hasta);
+
+    /** Búsqueda sin filtro de fechas, para los llamadores que no lo necesitan. */
+    default List<Evento> buscar(String q, String categoria, String juego, String pais, String experiencia) {
+        return buscar(q, categoria, juego, pais, experiencia, null, null);
+    }
 
     /** Selección editorial fija; no representa métricas de visitas o popularidad real. */
     @Query("SELECT e FROM Evento e WHERE e.slug IN (:primero, :segundo) "
