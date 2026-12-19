@@ -19,6 +19,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EventoControllerTests {
     @Mock EventoCatalogo catalogo;
+    @Mock MarcaRepositorio marcas;
     @InjectMocks EventoController controller;
 
     private static Evento evento(String slug) {
@@ -37,6 +38,7 @@ class EventoControllerTests {
         assertEquals(1, ((List<?>) model.getAttribute("recientes")).size());
         assertEquals(1, ((List<?>) model.getAttribute("proximos")).size());
         assertEquals(1, ((List<?>) model.getAttribute("populares")).size());
+        assertTrue(model.containsAttribute("marcasInicio"));
         assertEquals("pixel", model.getAttribute("q"));
         assertEquals("Festival", model.getAttribute("categoria"));
         assertEquals("", model.getAttribute("juego"));
@@ -47,6 +49,7 @@ class EventoControllerTests {
         Model model = new ExtendedModelMap();
         assertEquals("detalle", controller.detalle("a", model));
         assertEquals("a", ((Evento) model.getAttribute("evento")).getSlug());
+        assertTrue(model.containsAttribute("marcasEvento"));
     }
 
     @Test void detalleInexistenteLanza404() {

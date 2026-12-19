@@ -152,12 +152,11 @@ class EventoWebTests {
         org.junit.jupiter.api.Assertions.assertFalse(combinedResults.contains("Arena Cosplay y eSports"));
     }
 
-    @Test void homeLabelsSampleRecentPopularAndPromotionalContentHonestly() throws Exception {
+    @Test void homeLabelsSampleRecentPopularContentAndNeutralBrandNotice() throws Exception {
         mvc.perform(get("/eventos")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Eventos recientes")))
                 .andExpect(content().string(containsString("Populares · selección editorial de muestra")))
-                .andExpect(content().string(containsString("Promoción de muestra")))
-                .andExpect(content().string(containsString("sin patrocinio real")));
+                .andExpect(content().string(containsString("Aún no hay marcas publicadas en la portada.")));
     }
 
     private String resultsFor(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request) throws Exception {

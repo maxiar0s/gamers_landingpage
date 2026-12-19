@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de empresa | GG Comunidad</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/eventos}">Eventos</a>
+    <a th:href="@{/perfil}">Mi perfil</a>
+    <a class="active" th:href="@{/empresa}">Panel empresa</a>
+    <form method="post" th:action="@{/logout}" class="inline-logout"><button type="submit">Salir</button></form>
+  </nav>
+</header>
+<main id="contenido" class="login-main">
+  <section class="login-card evento-form-card">
+    <p class="eyebrow">Panel de empresa</p>
+    <h1><span th:text="${empresa.nombre}">Mi empresa</span></h1>
+    <div class="alert success" role="status" th:if="${empresaRegistrada}">Empresa registrada correctamente.</div>
+    <div class="alert success" role="status" th:if="${marcaGuardada}" th:text="${marcaGuardada}">Marca guardada correctamente.</div>
+    <p class="muted" th:if="${empresa.descripcion}" th:text="${empresa.descripcion}">Descripción de la empresa.</p>
+    <p th:if="${empresa.sitioWeb}">
+      <a class="text-link" th:href="${empresa.sitioWeb}" rel="noopener noreferrer" target="_blank">Sitio web de la empresa ↗</a>
+    </p>
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Marcas</p>
+        <h2>Marcas de la empresa</h2>
+      </div>
+      <a class="button" th:href="@{/empresa/marcas}">Nueva marca <span aria-hidden="true">+</span></a>
+    </div>
+
+    <p class="muted" th:if="${#lists.isEmpty(marcas)}">Aún no has creado marcas para tu empresa.</p>
+    <div class="mini-grid" th:if="${!#lists.isEmpty(marcas)}">
+      <article class="mini-event" th:each="marca : ${marcas}">
+        <p class="eyebrow"><span th:each="seccion, iter : ${marca.secciones}" th:text="${seccion + (iter.last ? '' : ' · ')}">Sección</span></p>
+        <img th:if="${marca.logoUrl != null and (#strings.startsWith(marca.logoUrl, 'http') or #strings.startsWith(marca.logoUrl, '/'))}" th:src="${marca.logoUrl}" alt="Logo de la marca" width="72" height="72" loading="lazy">
+        <h3 th:text="${marca.nombre}">Marca</h3>
+        <p th:text="${marca.descripcion}">Descripción de la marca.</p>
+        <p class="muted" th:text="${marca.eventos.size() == 0 ? 'Sin eventos asignados' : 'Participa en ' + marca.eventos.size() + ' evento(s)'}">Eventos</p>
+        <a class="text-link" th:href="@{/empresa/marcas/{id}/editar(id=${marca.id})}">Editar marca →</a>
+      </article>
+    </div>
+    <a class="back-link" th:href="@{/eventos}">← Volver a eventos</a>
+  </section>
+  <aside class="login-aside">
+    <span aria-hidden="true">✳</span>
+    <p>Las marcas con sección INICIO<br><strong>se publican en la portada.</strong></p>
+  </aside>
+</main>
+<footer>
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <p class="footer-note">Gestiona solo las marcas de tu propia empresa.</p>
+</footer>
+</body>
+</html>

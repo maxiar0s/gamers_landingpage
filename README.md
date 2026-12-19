@@ -64,7 +64,7 @@ El token es un JWT HS256 firmado con el secreto de configuración `app.jwt.secre
 
 ## Catálogo y datos
 
-La tabla `comunidad_gamer.eventos` alimenta la agenda pública, búsqueda y detalle. Las consultas de búsqueda usan parámetros JPA/JPQL ligados por el repositorio; valores como `q`, categoría, juego, país y experiencia no se interpolan en SQL. Si la tabla está vacía, la agenda y las selecciones editoriales aparecen vacías sin fallar; una ficha inexistente devuelve 404.
+La tabla `comunidad_gamer.eventos` alimenta la agenda pública, búsqueda y detalle. Las tablas `empresas`, `marcas`, `marca_secciones` y `marca_eventos` guardan las empresas registradas, sus marcas, las secciones del sitio donde se publican (`INICIO`, `EVENTO`, `PERFIL`) y los eventos en los que participan. Las consultas de búsqueda usan parámetros JPA/JPQL ligados por el repositorio; valores como `q`, categoría, juego, país y experiencia no se interpolan en SQL. Si la tabla está vacía, la agenda y las selecciones editoriales aparecen vacías sin fallar; una ficha inexistente devuelve 404.
 
 `database/eventos.sql` crea la tabla e inserta/actualiza cuatro filas solo en la inicialización de un volumen nuevo. Para una base existente, conserva la tabla y sus registros: revisa/aplica cambios de esquema de forma controlada si fueran necesarios, sin restablecer el volumen. Las pruebas automatizadas usan una base H2 aislada en modo compatible con MySQL y no escriben en la base de Compose.
 
@@ -77,5 +77,11 @@ La tabla `comunidad_gamer.eventos` alimenta la agenda pública, búsqueda y deta
 - `GET /login`: acceso de usuario; Spring Security gestiona autenticación y tokens CSRF.
 - `GET /registro` y `POST /registro`: registro público (nombre de usuario, correo, contraseña). La clave se guarda codificada con BCrypt y la cuenta recibe el rol `GAMER`.
 - `GET /perfil` y `POST /perfil`: perfil del usuario autenticado con avatar, juegos de interés y preferencias de notificación.
+- `GET /empresa/registro` y `POST /empresa/registro`: registro de una empresa para un usuario autenticado. Crea la empresa asociada a la cuenta y agrega el rol `EMPRESA`; si la cuenta ya tiene empresa redirige a `/empresa` sin duplicarla.
+- `GET /empresa`: panel de la empresa autenticada con sus datos y sus marcas.
+- `GET /empresa/marcas` y `POST /empresa/marcas`: creación de marcas indicando nombre, descripción, logo, secciones del sitio (`INICIO`, `EVENTO`, `PERFIL`) y eventos en los que estará presente.
+- `GET /empresa/marcas/{id}/editar` y `POST /empresa/marcas/{id}/editar`: edición de una marca de la propia empresa; intentar editar la marca de otra empresa responde `403`.
+
+Roles y visibilidad: `/empresa/**` exige el rol `EMPRESA` (el formulario `/empresa/registro` solo requiere una sesión autenticada para poder solicitar el rol); además de esa regla de rol, la edición de marcas valida que la marca pertenezca a la empresa del usuario. La portada muestra las marcas con sección `INICIO` (o un aviso neutro si no hay ninguna) y la ficha de cada evento muestra las marcas con sección `EVENTO` asignadas a ese evento.
 
 Las fechas y ubicaciones son contenido de muestra; confirma los datos con cada organización.

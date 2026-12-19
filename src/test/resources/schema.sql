@@ -1,3 +1,7 @@
+DROP TABLE IF EXISTS marca_eventos;
+DROP TABLE IF EXISTS marca_secciones;
+DROP TABLE IF EXISTS marcas;
+DROP TABLE IF EXISTS empresas;
 DROP TABLE IF EXISTS eventos;
 DROP TABLE IF EXISTS usuario_roles;
 DROP TABLE IF EXISTS usuario_juegos;
@@ -47,4 +51,31 @@ CREATE TABLE eventos (
     publicado BOOLEAN NOT NULL DEFAULT TRUE,
     creador_id BIGINT,
     FOREIGN KEY (creador_id) REFERENCES usuarios(id)
+);
+CREATE TABLE empresas (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    descripcion VARCHAR(500),
+    sitio_web VARCHAR(300),
+    usuario_id BIGINT NOT NULL UNIQUE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+CREATE TABLE marcas (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    descripcion VARCHAR(500),
+    logo_url VARCHAR(300),
+    empresa_id BIGINT NOT NULL,
+    FOREIGN KEY (empresa_id) REFERENCES empresas(id)
+);
+CREATE TABLE marca_secciones (
+    marca_id BIGINT NOT NULL,
+    seccion VARCHAR(20) NOT NULL,
+    FOREIGN KEY (marca_id) REFERENCES marcas(id)
+);
+CREATE TABLE marca_eventos (
+    marca_id BIGINT NOT NULL,
+    evento_id BIGINT NOT NULL,
+    FOREIGN KEY (marca_id) REFERENCES marcas(id),
+    FOREIGN KEY (evento_id) REFERENCES eventos(id)
 );

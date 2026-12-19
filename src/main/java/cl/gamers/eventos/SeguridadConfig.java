@@ -65,6 +65,8 @@ public class SeguridadConfig {
     @Bean @Order(2) SecurityFilterChain web(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
                     .requestMatchers("/", "/eventos", "/registro", "/css/**", "/media/**", "/error").permitAll()
+                    .requestMatchers("/empresa/registro").authenticated()
+                    .requestMatchers("/empresa", "/empresa/**").hasRole("EMPRESA")
                     .requestMatchers("/eventos/**").authenticated()
                     .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())

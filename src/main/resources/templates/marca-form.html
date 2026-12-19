@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${edicion == true} ? 'Editar marca | GG Comunidad' : 'Nueva marca | GG Comunidad'">Nueva marca | GG Comunidad</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/eventos}">Eventos</a>
+    <a th:href="@{/perfil}">Mi perfil</a>
+    <a class="active" th:href="@{/empresa}">Panel empresa</a>
+    <form method="post" th:action="@{/logout}" class="inline-logout"><button type="submit">Salir</button></form>
+  </nav>
+</header>
+<main id="contenido" class="login-main">
+  <section class="login-card evento-form-card">
+    <p class="eyebrow" th:text="${edicion == true} ? 'Edita tu marca' : 'Publicidad de la empresa'">Publicidad de la empresa</p>
+    <h1 th:if="${edicion != true}">Crea una <span>marca.</span></h1>
+    <h1 th:if="${edicion == true}">Edita tu <span>marca.</span></h1>
+    <p class="muted">Define la información que deseas publicar, las secciones del sitio donde se mostrará y los eventos en los que estará presente.</p>
+    <form method="post" th:action="${edicion == true} ? @{/empresa/marcas/{id}/editar(id=${marcaId})} : @{/empresa/marcas}" th:object="${marca}" class="login-form">
+      <label for="nombre">Nombre de la marca</label>
+      <input id="nombre" th:field="*{nombre}" required>
+      <p class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" th:field="*{descripcion}" rows="4" required></textarea>
+      <p class="field-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></p>
+
+      <label for="logoUrl">Logo (URL http o https o ruta /..., opcional)</label>
+      <input id="logoUrl" th:field="*{logoUrl}" placeholder="https://...">
+      <p class="field-error" th:if="${#fields.hasErrors('logoUrl')}" th:errors="*{logoUrl}"></p>
+
+      <fieldset>
+        <legend>Secciones del sitio donde se mostrará la marca</legend>
+        <label class="check" th:each="seccion : ${secciones}">
+          <input type="checkbox" th:field="*{secciones}" th:value="${seccion}">
+          <span th:text="${seccion}">INICIO</span>
+        </label>
+        <p class="field-error" th:if="${#fields.hasErrors('secciones')}" th:errors="*{secciones}"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Eventos en los que estará presente (opcional)</legend>
+        <p class="muted" th:if="${#lists.isEmpty(eventos)}">No hay eventos publicados todavía.</p>
+        <div th:if="${!#lists.isEmpty(eventos)}">
+          <label class="check" th:each="evento : ${eventos}">
+            <input type="checkbox" th:field="*{eventos}" th:value="${evento.id}">
+            <span th:text="${evento.nombre}">Evento</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <button class="button" type="submit"><span th:text="${edicion == true} ? 'Guardar cambios' : 'Crear marca'">Crear marca</span> <span aria-hidden="true">→</span></button>
+    </form>
+    <a class="back-link" th:href="@{/empresa}">← Volver al panel de empresa</a>
+  </section>
+  <aside class="login-aside">
+    <span aria-hidden="true">✳</span>
+    <p>Tu marca puede aparecer en la portada,<br><strong>en la ficha de un evento o en perfiles.</strong></p>
+  </aside>
+</main>
+<footer>
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <p class="footer-note">Los cambios se reflejan en el sitio al guardar la marca.</p>
+</footer>
+</body>
+</html>

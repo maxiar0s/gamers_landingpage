@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de empresa | GG Comunidad</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/eventos}">Eventos</a>
+    <a th:href="@{/perfil}">Mi perfil</a>
+    <form method="post" th:action="@{/logout}" class="inline-logout"><button type="submit">Salir</button></form>
+  </nav>
+</header>
+<main id="contenido" class="login-main">
+  <section class="login-card">
+    <p class="eyebrow">Publica tus marcas en la comunidad</p>
+    <h1>Registra tu <span>empresa.</span></h1>
+    <p class="muted">Crea tu empresa para gestionar tus marcas, elegir las secciones del sitio donde se mostrarán y los eventos en los que estarás presente.</p>
+    <form method="post" th:action="@{/empresa/registro}" th:object="${empresa}" class="login-form">
+      <label for="nombre">Nombre de la empresa</label>
+      <input id="nombre" th:field="*{nombre}" required autofocus>
+      <p class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" th:field="*{descripcion}" rows="3" placeholder="Qué ofrece tu empresa a la comunidad gamer"></textarea>
+      <p class="field-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></p>
+
+      <label for="sitioWeb">Sitio web (URL http o https, opcional)</label>
+      <input id="sitioWeb" type="url" th:field="*{sitioWeb}" placeholder="https://...">
+      <p class="field-error" th:if="${#fields.hasErrors('sitioWeb')}" th:errors="*{sitioWeb}"></p>
+
+      <button class="button" type="submit">Registrar empresa <span aria-hidden="true">→</span></button>
+    </form>
+    <a class="back-link" th:href="@{/perfil}">← Volver a mi perfil</a>
+  </section>
+  <aside class="login-aside">
+    <span aria-hidden="true">✳</span>
+    <p>Elige las secciones del sitio<br><strong>y los eventos donde estará tu marca.</strong></p>
+  </aside>
+</main>
+<footer>
+  <a class="brand" th:href="@{/eventos}"><span class="brand-mark" aria-hidden="true">GG</span> comunidad<span class="brand-dot">.</span></a>
+  <p class="footer-note">El registro de empresa agrega el rol EMPRESA a tu cuenta.</p>
+</footer>
+</body>
+</html>
