@@ -77,19 +77,34 @@ public class EventoNuevoController {
     }
 
     static String slugify(String nombre) {
-        String normalizado = Normalizer.normalize(nombre == null ? "" : nombre, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("(^-+)|(-+$)", "");
-        return normalizado.isEmpty() ? "evento" : normalizado;
+        String texto = Normalizer.normalize(nombre == null ? "" : nombre, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase(Locale.ROOT);
+        StringBuilder slug = new StringBuilder();
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                slug.append(c);
+            } else if (slug.length() > 0 && slug.charAt(slug.length() - 1) != '-') {
+                slug.append('-');
+            }
+        }
+        while (slug.length() > 0 && slug.charAt(slug.length() - 1) == '-') {
+            slug.deleteCharAt(slug.length() - 1);
+        }
+        return slug.length() == 0 ? "evento" : slug.toString();
     }
 
     private static String recortar(String texto, int maximo) {
         if (texto.length() <= maximo) {
             return texto;
         }
-        return texto.substring(0, Math.max(maximo, 1)).replaceAll("-+$", "");
+        String corte = texto.substring(0, Math.max(maximo, 1));
+        int fin = corte.length();
+        while (fin > 0 && corte.charAt(fin - 1) == '-') {
+            fin--;
+        }
+        return corte.substring(0, fin);
     }
 
 }
