@@ -26,6 +26,19 @@ CREATE TABLE IF NOT EXISTS usuario_juegos (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    usuario_id BIGINT NOT NULL,
+    jti VARCHAR(64) NOT NULL,
+    familia VARCHAR(36) NOT NULL,
+    expira DATETIME NOT NULL,
+    revocado BOOLEAN NOT NULL DEFAULT FALSE,
+    creado DATETIME NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    KEY idx_refresh_tokens_familia (familia)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS eventos (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     slug VARCHAR(80) NOT NULL UNIQUE,

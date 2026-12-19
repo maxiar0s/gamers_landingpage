@@ -1,11 +1,16 @@
 package cl.gamers.eventos;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,6 +24,20 @@ class JwtServicioTests {
         return new UsernamePasswordAuthenticationToken(username, null, authorities);
     }
 
+    private static String firmar(String issuer, String audience, String jti) {
+        var builder = Jwts.builder()
+                .issuer(issuer)
+                .audience().add(audience).and()
+                .subject("player")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000));
+        if (jti != null) {
+            builder.id(jti);
+        }
+        return builder.signWith(Keys.hmacShaKeyFor(SECRETO.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
+                .compact();
+    }
+
     @Test void generaUnJwtFirmadoConSubjectRolesYExpiracion() {
         JwtServicio jwt = new JwtServicio(SECRETO, 3_600_000);
         String token = jwt.generar(auth("organizador", "ROLE_GAMER", "ROLE_ORGANIZADOR"));
@@ -28,6 +47,19 @@ class JwtServicioTests {
         assertEquals(List.of("GAMER", "ORGANIZADOR"), claims.get("roles", List.class));
         assertTrue(claims.getExpiration().after(new java.util.Date()), "La expiración debe ser futura");
         assertEquals("organizador", jwt.extraerUsername(token));
+    }
+
+    @Test void generaAccessTokenConJtiEmisorAudienciaYExpiracionDeQuinceMinutos() {
+        JwtServicio jwt = new JwtServicio(SECRETO, 900_000);
+        Claims claims = jwt.extraerClaims(jwt.generar(auth("player", "ROLE_GAMER")));
+
+        assertNotNull(claims.getId());
+        assertFalse(claims.getId().isBlank(), "jti identifica el token");
+        assertEquals(JwtServicio.EMISOR, claims.getIssuer());
+        assertEquals("gg-comunidad", claims.getIssuer());
+        assertTrue(claims.getAudience().contains(JwtServicio.AUDIENCIA));
+        assertTrue(claims.getAudience().contains("gg-comunidad-api"));
+        assertEquals(900_000L, claims.getExpiration().getTime() - claims.getIssuedAt().getTime());
     }
 
     @Test void elAlgoritmoDelHeaderEsSiempreHS256SinImportarElLargoDelSecreto() {
@@ -74,6 +106,21 @@ class JwtServicioTests {
         assertThrows(JwtException.class, () -> jwt.extraerClaims("esto-no-es-un-jwt"));
         // jjwt rechaza el token vacío con IllegalArgumentException (también RuntimeException).
         assertThrows(IllegalArgumentException.class, () -> jwt.extraerClaims(""));
+    }
+
+    @Test void tokenSinJtiEsRechazado() {
+        JwtServicio jwt = new JwtServicio(SECRETO, 3_600_000);
+        String sinJti = firmar(JwtServicio.EMISOR, JwtServicio.AUDIENCIA, null);
+        assertThrows(JwtException.class, () -> jwt.extraerClaims(sinJti));
+    }
+
+    @Test void tokenConEmisorOAudienciaIncorrectosEsRechazado() {
+        JwtServicio jwt = new JwtServicio(SECRETO, 3_600_000);
+        String otroEmisor = firmar("otro-emisor", JwtServicio.AUDIENCIA, "jti-1");
+        String otraAudiencia = firmar(JwtServicio.EMISOR, "otra-api", "jti-2");
+        assertThrows(JwtException.class, () -> jwt.extraerClaims(otroEmisor));
+        assertThrows(JwtException.class, () -> jwt.extraerClaims(otraAudiencia));
+        assertEquals("player", jwt.extraerUsername(firmar(JwtServicio.EMISOR, JwtServicio.AUDIENCIA, "jti-3")));
     }
 
     @Test void secretoCortoEsRechazadoAlInstanciar() {

@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS refresh_tokens;
 DROP TABLE IF EXISTS marca_eventos;
 DROP TABLE IF EXISTS marca_secciones;
 DROP TABLE IF EXISTS marcas;
@@ -25,6 +26,17 @@ CREATE TABLE usuario_roles (
 CREATE TABLE usuario_juegos (
     usuario_id BIGINT NOT NULL,
     juego VARCHAR(80) NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+CREATE TABLE refresh_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    usuario_id BIGINT NOT NULL,
+    jti VARCHAR(64) NOT NULL,
+    familia VARCHAR(36) NOT NULL,
+    expira TIMESTAMP NOT NULL,
+    revocado BOOLEAN NOT NULL DEFAULT FALSE,
+    creado TIMESTAMP NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 CREATE TABLE eventos (

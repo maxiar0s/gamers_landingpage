@@ -46,14 +46,14 @@ public class SeguridadConfig {
         };
     }
 
-    /** API REST: sin sesión ni CSRF (autenticación por header Bearer). Públicas: login y listado de eventos. */
+    /** API REST: sin sesión ni CSRF (autenticación por header Bearer). Públicas: login, refresh y listado de eventos. */
     @Bean @Order(1) SecurityFilterChain api(HttpSecurity http, JwtFiltroAutenticacion filtro,
                                             AuthenticationEntryPoint entryPoint) throws Exception {
         return http.securityMatcher("/api/**")
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/login", "/api/refresh").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/eventos").permitAll()
                     .requestMatchers("/api/**").authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(entryPoint))
